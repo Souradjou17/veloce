@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Véloce — Fiche livreur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --ink: #16130F;
+            --ink-soft: #5a534b;
+            --accent: #FF5A36;
+            --accent-deep: #C7401F;
+            --cream: #FBF5EE;
+            --line: #ECE3D8;
+            --white: #ffffff;
+            --green: #22c55e;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0 }
+        html { scroll-behavior: smooth }
+        body { font-family: var(--font-body); color: var(--ink); background: var(--cream); line-height: 1.6; min-height: 100vh }
+
+        .wrap { max-width: 780px; margin: 0 auto; padding: 0 24px }
+        h1, h2, h3 { font-family: var(--font-display); line-height: 1.1 }
+        a { color: inherit; text-decoration: none }
+
+        /* NAV */
+        header.nav {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line)
+        }
+        .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px }
+        .logo { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: -.5px }
+        .logo span { color: var(--accent) }
+
+        .btn {
+            display: inline-block; font-family: var(--font-body); font-weight: 600;
+            font-size: 15px; padding: 11px 22px; border-radius: 999px; cursor: pointer;
+            border: none; transition: transform .2s, box-shadow .2s, background .2s; text-align: center
+        }
+        .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(255,90,54,.3) }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,90,54,.4) }
+        .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line) }
+        .btn-ghost:hover { border-color: var(--ink) }
+
+        /* STATES */
+        .state-screen {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 60vh; gap: 16px; text-align: center
+        }
+        .state-screen p { color: var(--ink-soft); font-size: 17px }
+        .spinner {
+            width: 40px; height: 40px; border: 3px solid var(--line);
+            border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite
+        }
+        @keyframes spin { to { transform: rotate(360deg) } }
+
+        /* PAGE */
+        .page { padding: 40px 0 80px }
+
+        /* BACK LINK */
+        .back { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-weight: 500; font-size: 15px; margin-bottom: 24px; transition: color .2s }
+        .back:hover { color: var(--ink) }
+
+        /* HERO CARD */
+        .hero-card {
+            background: var(--white); border: 1px solid var(--line); border-radius: 22px;
+            padding: 36px; display: flex; gap: 28px; align-items: center; margin-bottom: 20px
+        }
+        .avatar {
+            flex: none; width: 100px; height: 100px; border-radius: 50%;
+            background: var(--accent); display: flex; align-items: center; justify-content: center;
+            color: #fff; font-family: var(--font-display); font-size: 36px; font-weight: 700; overflow: hidden
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover }
+        .hero-info { flex: 1 }
+        .hero-info h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px }
+        .badges-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px }
+        .pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 13px; font-weight: 600; padding: 5px 13px; border-radius: 999px
+        }
+        .pill-dispo { background: #dcfce7; color: #15803d }
+        .pill-indispo { background: #fee2e2; color: #b91c1c }
+        .pill-neutral { background: var(--cream); color: var(--ink-soft) }
+        .pill-accent { background: #fff1ec; color: var(--accent-deep) }
+        .note-row { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink-soft) }
+        .stars { color: #f0a020; letter-spacing: 1px }
+        .note-val { font-weight: 700; color: var(--ink); font-size: 17px }
+
+        /* INFOS GRID */
+        .infos-card {
+            background: var(--white); border: 1px solid var(--line); border-radius: 22px;
+            padding: 30px 36px; margin-bottom: 20px
+        }
+        .infos-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 20px; color: var(--ink-soft) }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 }
+        .info-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line) }
+        .info-item:nth-last-child(-n+2) { border-bottom: none }
+        .info-icon {
+            flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--cream);
+            display: flex; align-items: center; justify-content: center; color: var(--accent)
+        }
+        .info-label { font-size: 12px; color: var(--ink-soft); margin-bottom: 1px }
+        .info-value { font-weight: 600; font-size: 15px }
+
+        /* CONTACT FORM CARD */
+        .contact-card {
+            background: var(--ink); border-radius: 22px; padding: 36px
+        }
+        .contact-card h2 { color: #fff; font-size: 22px; font-weight: 700; margin-bottom: 6px }
+        .contact-card .sub { color: #cbc4ba; font-size: 15px; margin-bottom: 28px }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+        .field { margin-bottom: 16px }
+        .field label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 7px; color: #e7e1d8 }
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%; padding: 13px 15px; border-radius: 12px;
+            border: 1px solid #3a342c; background: #15110d;
+            color: #fff; font-family: var(--font-body); font-size: 15px;
+            outline: none; transition: border .2s; resize: vertical
+        }
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus { border-color: var(--accent) }
+        .field textarea { min-height: 90px }
+        .field select option { background: #15110d }
+
+        .contact-card .btn-primary { width: 100%; padding: 15px; font-size: 16px; margin-top: 4px }
+
+        .alert {
+            border-radius: 12px; padding: 14px 18px; font-size: 14px; font-weight: 500;
+            margin-top: 16px; display: none
+        }
+        .alert-success { background: #dcfce7; color: #15803d }
+        .alert-error { background: #fee2e2; color: #b91c1c }
+
+        @media(max-width:600px) {
+            .hero-card { flex-direction: column; text-align: center }
+            .badges-row { justify-content: center }
+            .note-row { justify-content: center }
+            .info-grid { grid-template-columns: 1fr }
+            .info-item:last-child { border-bottom: none }
+            .info-item:nth-last-child(2) { border-bottom: 1px solid var(--line) }
+            .form-row { grid-template-columns: 1fr }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="nav">
+        <div class="wrap nav-inner">
+            <a href="index.html" class="logo">Vélo<span>ce</span></a>
+            <a href="livreurs.html" class="btn btn-ghost" style="font-size:14px">← Retour à la liste</a>
+        </div>
+    </header>
+
+    <!-- LOADING -->
+    <div id="loadingState" class="state-screen">
+        <div class="spinner"></div>
+        <p>Chargement de la fiche…</p>
+    </div>
+
+    <!-- ERROR -->
+    <div id="errorState" class="state-screen" style="display:none">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#e53e3e" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p>Livreur introuvable.</p>
+        <a href="livreurs.html" class="btn btn-primary" style="margin-top:8px">Voir tous les livreurs</a>
+    </div>
+
+    <!-- PAGE -->
+    <div id="mainPage" class="page" style="display:none">
+        <div class="wrap">
+
+            <!-- HERO -->
+            <div class="hero-card">
+                <div class="avatar" id="avatarEl"><span id="avatarInitial">?</span></div>
+                <div class="hero-info">
+                    <h1 id="livNom">—</h1>
+                    <div class="badges-row">
+                        <span class="pill" id="dispoPill">—</span>
+                        <span class="pill pill-neutral" id="transportPill">—</span>
+                        <span class="pill pill-accent" id="zonePill">—</span>
+                    </div>
+                    <div class="note-row">
+                        <span class="stars" id="starsEl">☆☆☆☆☆</span>
+                        <span class="note-val" id="noteVal">—</span>
+                        <span id="noteLabel"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INFOS -->
+            <div class="infos-card">
+                <h2>INFORMATIONS</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                        <div><div class="info-label">Âge</div><div class="info-value" id="livAge">—</div></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
+                        <div><div class="info-label">Expérience</div><div class="info-value" id="livExp">—</div></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h2l2 5M5.5 17.5l4-9h5l3 9"/></svg></div>
+                        <div><div class="info-label">Transport</div><div class="info-value" id="livTransport">—</div></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+                        <div><div class="info-label">Zone</div><div class="info-value" id="livZone">—</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTACT FORM -->
+            <div class="contact-card">
+                <h2>Contacter ce livreur</h2>
+                <p class="sub">Remplis ce formulaire, le livreur sera notifié et vous reviendra rapidement.</p>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label>Nom de votre entreprise</label>
+                        <input type="text" id="cEntreprise" placeholder="Ex : Restaurant Le Soleil">
+                    </div>
+                    <div class="field">
+                        <label>Votre nom / contact</label>
+                        <input type="text" id="cContact" placeholder="Votre prénom et nom">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>Téléphone</label>
+                        <input type="tel" id="cTel" placeholder="+229 ...">
+                    </div>
+                    <div class="field">
+                        <label>Date souhaitée</label>
+                        <input type="date" id="cDate">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Description de la mission</label>
+                    <textarea id="cMission" placeholder="Zone de livraison, fréquence, type de marchandise, horaires..."></textarea>
+                </div>
+
+                <button class="btn btn-primary" id="sendBtn" onclick="envoyerDemande()">Envoyer ma demande</button>
+                <div class="alert alert-success" id="alertSuccess">Demande envoyée ! Le livreur vous contactera bientôt.</div>
+                <div class="alert alert-error" id="alertError">Une erreur s'est produite. Réessaie.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://fjcphlgbzluyveyjvcur.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_cy_ay2rCWHrIahv9S0IbPg_59larKOJ';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let livreurId = null;
+
+        function getInitials(name) {
+            return name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+        }
+
+        function renderStars(note) {
+            if (!note) return { stars: '☆☆☆☆☆', label: 'Pas encore noté' };
+            const n = Math.round(note);
+            return { stars: '★'.repeat(n) + '☆'.repeat(5 - n), label: '/5' };
+        }
+
+        function renderPage(data) {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('mainPage').style.display = 'block';
+            document.title = `Véloce — ${data.nom}`;
+
+            // Avatar
+            const avatarEl = document.getElementById('avatarEl');
+            if (data.photo_url) {
+                avatarEl.innerHTML = `<img src="${data.photo_url}" alt="${data.nom}">`;
+            } else {
+                document.getElementById('avatarInitial').textContent = getInitials(data.nom);
+            }
+
+            document.getElementById('livNom').textContent = data.nom;
+
+            // Dispo pill
+            const dispo = document.getElementById('dispoPill');
+            dispo.textContent = data.dispo ? '● Disponible' : '● Indisponible';
+            dispo.className = 'pill ' + (data.dispo ? 'pill-dispo' : 'pill-indispo');
+
+            document.getElementById('transportPill').textContent = data.transport || '—';
+            document.getElementById('zonePill').textContent = data.zone || '—';
+
+            // Note
+            const { stars, label } = renderStars(data.note);
+            document.getElementById('starsEl').textContent = stars;
+            document.getElementById('noteVal').textContent = data.note ? Number(data.note).toFixed(1) : '';
+            document.getElementById('noteLabel').textContent = label;
+
+            // Infos
+            document.getElementById('livAge').textContent = data.age ? data.age + ' ans' : '—';
+            document.getElementById('livExp').textContent = data.experience || '—';
+            document.getElementById('livTransport').textContent = data.transport || '—';
+            document.getElementById('livZone').textContent = data.zone || '—';
+        }
+
+        async function envoyerDemande() {
+            const btn = document.getElementById('sendBtn');
+            const entreprise = document.getElementById('cEntreprise').value.trim();
+            const contact = document.getElementById('cContact').value.trim();
+            const tel = document.getElementById('cTel').value.trim();
+            const date = document.getElementById('cDate').value;
+            const mission = document.getElementById('cMission').value.trim();
+
+            if (!entreprise || !contact || !tel) {
+                document.getElementById('alertError').textContent = 'Merci de renseigner entreprise, contact et téléphone.';
+                document.getElementById('alertError').style.display = 'block';
+                return;
+            }
+
+            btn.textContent = 'Envoi en cours…';
+            btn.disabled = true;
+
+            const { error } = await db.from('demandes').insert([{
+                livreur_id: livreurId,
+                entreprise,
+                contact,
+                telephone: tel,
+                date_souhaitee: date || null,
+                mission
+            }]);
+
+            btn.textContent = 'Envoyer ma demande';
+            btn.disabled = false;
+
+            if (error) {
+                document.getElementById('alertError').textContent = 'Erreur : ' + error.message;
+                document.getElementById('alertError').style.display = 'block';
+                document.getElementById('alertSuccess').style.display = 'none';
+                return;
+            }
+
+            // Notifie le livreur par email
+            fetch('https://fjcphlgbzluyveyjvcur.supabase.co/functions/v1/notifier-livreur', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer sb_publishable_cy_ay2rCWHrIahv9S0IbPg_59larKOJ'
+                },
+                body: JSON.stringify({ livreur_id: livreurId, entreprise, contact, telephone: tel, mission, date_souhaitee: date || null })
+            }).then(r => r.json()).then(console.log).catch(console.error);
+
+            document.getElementById('alertSuccess').style.display = 'block';
+            document.getElementById('alertError').style.display = 'none';
+            btn.textContent = 'Demande envoyée ✓';
+            btn.style.opacity = '.7';
+            ['cEntreprise','cContact','cTel','cDate','cMission'].forEach(id => document.getElementById(id).value = '');
+        }
+
+        async function init() {
+            const params = new URLSearchParams(window.location.search);
+            livreurId = params.get('id');
+
+            if (!livreurId) {
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('errorState').style.display = 'flex';
+                return;
+            }
+
+            const { data, error } = await db.from('livreurs').select('*').eq('id', livreurId).single();
+
+            if (error || !data) {
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('errorState').style.display = 'flex';
+                return;
+            }
+
+            renderPage(data);
+        }
+
+        init();
+    </script>
+
+</body>
+</html>

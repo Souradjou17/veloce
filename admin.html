@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Véloce — Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --ink: #16130F;
+            --ink-soft: #5a534b;
+            --accent: #FF5A36;
+            --accent-deep: #C7401F;
+            --cream: #FBF5EE;
+            --line: #ECE3D8;
+            --white: #ffffff;
+            --green: #22c55e;
+            --red: #e53e3e;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0 }
+        body { font-family: var(--font-body); color: var(--ink); background: var(--cream); line-height: 1.5; min-height: 100vh }
+        a { color: inherit; text-decoration: none }
+        h1, h2, h3 { font-family: var(--font-display); line-height: 1.1 }
+
+        .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            font-family: var(--font-body); font-weight: 600; font-size: 14px;
+            padding: 10px 18px; border-radius: 999px; cursor: pointer;
+            border: none; transition: transform .15s, box-shadow .15s, background .15s
+        }
+        .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(255,90,54,.3) }
+        .btn-primary:hover { transform: translateY(-1px) }
+        .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line) }
+        .btn-ghost:hover { border-color: var(--ink) }
+        .btn-danger { background: #fee2e2; color: var(--red) }
+        .btn-danger:hover { background: #fecaca }
+        .btn-sm { padding: 7px 14px; font-size: 13px }
+
+        /* LOGIN GATE */
+        .login-screen {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px
+        }
+        .login-card {
+            width: 100%; max-width: 400px; background: var(--white);
+            border: 1px solid var(--line); border-radius: 22px; padding: 36px
+        }
+        .login-card .logo {
+            font-family: var(--font-display); font-weight: 700; font-size: 22px;
+            text-align: center; display: block; margin-bottom: 6px
+        }
+        .login-card .logo span { color: var(--accent) }
+        .login-card .sub { text-align: center; color: var(--ink-soft); font-size: 14px; margin-bottom: 26px }
+        .field { margin-bottom: 14px }
+        .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--ink-soft) }
+        .field input {
+            width: 100%; padding: 12px 14px; border-radius: 10px;
+            border: 1.5px solid var(--line); background: var(--cream); font-size: 14px; outline: none
+        }
+        .field input:focus { border-color: var(--accent); background: #fff }
+        .login-card .btn { width: 100%; padding: 13px; margin-top: 6px }
+        .login-alert {
+            background: #fee2e2; color: var(--red); border-radius: 10px; padding: 11px 14px;
+            font-size: 13px; margin-top: 14px; display: none
+        }
+
+        /* APP SHELL */
+        #app { display: none }
+        header.admin-nav {
+            background: var(--ink); color: #fff; padding: 0
+        }
+        .nav-inner {
+            display: flex; align-items: center; justify-content: space-between; height: 68px
+        }
+        .logo { font-family: var(--font-display); font-weight: 700; font-size: 20px }
+        .logo span { color: var(--accent) }
+
+        .page { padding: 32px 0 70px }
+
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 30px }
+        .stat-box {
+            background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 20px
+        }
+        .stat-box .val { font-family: var(--font-display); font-size: 28px; font-weight: 700 }
+        .stat-box .lbl { color: var(--ink-soft); font-size: 13px; margin-top: 2px }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px }
+        .tab-btn {
+            background: var(--white); border: 1px solid var(--line); border-radius: 999px;
+            padding: 9px 18px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink-soft)
+        }
+        .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink) }
+
+        .panel { display: none }
+        .panel.active { display: block }
+
+        .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap }
+        .toolbar input {
+            flex: 1; min-width: 200px; padding: 11px 14px; border-radius: 10px;
+            border: 1px solid var(--line); background: var(--white); font-size: 14px; outline: none
+        }
+        .toolbar input:focus { border-color: var(--accent) }
+
+        .table-card {
+            background: var(--white); border: 1px solid var(--line); border-radius: 18px; overflow: hidden
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 14px }
+        thead th {
+            text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+            color: var(--ink-soft); padding: 14px 16px; border-bottom: 1px solid var(--line); white-space: nowrap
+        }
+        tbody td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top }
+        tbody tr:last-child td { border-bottom: none }
+        tbody tr:hover { background: #fffaf6 }
+
+        .cell-name { font-weight: 600 }
+        .cell-sub { color: var(--ink-soft); font-size: 13px }
+
+        .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px }
+        .pill-on { background: #dcfce7; color: #15803d }
+        .pill-off { background: #fee2e2; color: #b91c1c }
+        .pill-neutral { background: var(--cream); color: var(--ink-soft) }
+        .pill-traite { background: #dcfce7; color: #15803d }
+        .pill-attente { background: #fef3c7; color: #92400e }
+
+        .actions-cell { display: flex; gap: 8px; flex-wrap: wrap }
+
+        .empty-row td { text-align: center; color: var(--ink-soft); padding: 40px 16px }
+
+        .loading-row td { text-align: center; color: var(--ink-soft); padding: 40px 16px }
+
+        @media(max-width:900px) {
+            .stats-row { grid-template-columns: 1fr 1fr }
+            .table-card { overflow-x: auto }
+            table { min-width: 760px }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN GATE -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <a href="index.html" class="logo">Vélo<span>ce</span></a>
+            <p class="sub">Espace administrateur</p>
+            <div class="field">
+                <label for="lEmail">Email</label>
+                <input type="email" id="lEmail" placeholder="admin@email.com">
+            </div>
+            <div class="field">
+                <label for="lPassword">Mot de passe</label>
+                <input type="password" id="lPassword" placeholder="Mot de passe">
+            </div>
+            <button class="btn btn-primary" id="loginBtn" onclick="connexionAdmin()">Se connecter</button>
+            <div class="login-alert" id="loginAlert">Identifiants incorrects ou accès non autorisé.</div>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app">
+        <header class="admin-nav">
+            <div class="wrap nav-inner">
+                <a href="index.html" class="logo">Vélo<span>ce</span> <span style="font-weight:400;font-size:14px;color:#cbc4ba">/ admin</span></a>
+                <button class="btn btn-ghost" style="color:#fff;border-color:#3a342c" onclick="deconnexionAdmin()">Se déconnecter</button>
+            </div>
+        </header>
+
+        <div class="page">
+            <div class="wrap">
+
+                <!-- STATS -->
+                <div class="stats-row">
+                    <div class="stat-box"><div class="val" id="statLivreurs">—</div><div class="lbl">Livreurs inscrits</div></div>
+                    <div class="stat-box"><div class="val" id="statDispo">—</div><div class="lbl">Disponibles maintenant</div></div>
+                    <div class="stat-box"><div class="val" id="statDemandes">—</div><div class="lbl">Demandes reçues</div></div>
+                    <div class="stat-box"><div class="val" id="statEnAttente">—</div><div class="lbl">Demandes en attente</div></div>
+                </div>
+
+                <!-- TABS -->
+                <div class="tabs">
+                    <button class="tab-btn active" id="tabBtnDemandes" onclick="switchTab('demandes')">Demandes</button>
+                    <button class="tab-btn" id="tabBtnLivreurs" onclick="switchTab('livreurs')">Livreurs</button>
+                </div>
+
+                <!-- DEMANDES PANEL -->
+                <div class="panel active" id="panelDemandes">
+                    <div class="toolbar">
+                        <input type="text" id="searchDemandes" placeholder="Rechercher par entreprise, contact ou livreur..." oninput="renderDemandes()">
+                        <button class="btn btn-ghost" onclick="exporterDemandesCSV()">Exporter en CSV</button>
+                    </div>
+                    <div class="table-card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Entreprise</th>
+                                    <th>Contact</th>
+                                    <th>Livreur visé</th>
+                                    <th>Mission</th>
+                                    <th>Date souhaitée</th>
+                                    <th>Reçue le</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyDemandes">
+                                <tr class="loading-row"><td colspan="8">Chargement…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- LIVREURS PANEL -->
+                <div class="panel" id="panelLivreurs">
+                    <div class="toolbar">
+                        <input type="text" id="searchLivreurs" placeholder="Rechercher par nom, zone ou transport..." oninput="renderLivreurs()">
+                        <button class="btn btn-ghost" onclick="exporterLivreursCSV()">Exporter en CSV</button>
+                    </div>
+                    <div class="table-card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Contact</th>
+                                    <th>Zone</th>
+                                    <th>Transport</th>
+                                    <th>Expérience</th>
+                                    <th>Âge</th>
+                                    <th>Disponibilité</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyLivreurs">
+                                <tr class="loading-row"><td colspan="8">Chargement…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://fjcphlgbzluyveyjvcur.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_cy_ay2rCWHrIahv9S0IbPg_59larKOJ';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let allDemandes = [];
+        let allLivreurs = [];
+
+        async function connexionAdmin() {
+            const btn = document.getElementById('loginBtn');
+            const email = document.getElementById('lEmail').value.trim();
+            const password = document.getElementById('lPassword').value;
+            const alertEl = document.getElementById('loginAlert');
+            alertEl.style.display = 'none';
+
+            if (!email || !password) {
+                alertEl.textContent = 'Renseigne ton email et ton mot de passe.';
+                alertEl.style.display = 'block';
+                return;
+            }
+
+            btn.textContent = 'Connexion...';
+            btn.disabled = true;
+
+            const { error } = await db.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                alertEl.textContent = 'Identifiants incorrects.';
+                alertEl.style.display = 'block';
+                btn.textContent = 'Se connecter';
+                btn.disabled = false;
+                return;
+            }
+
+            await checkAdminAndLoad();
+            btn.textContent = 'Se connecter';
+            btn.disabled = false;
+        }
+
+        async function deconnexionAdmin() {
+            await db.auth.signOut();
+            window.location.reload();
+        }
+
+        async function checkAdminAndLoad() {
+            const { data: { session } } = await db.auth.getSession();
+            if (!session) return;
+
+            // Test d'accès admin : si cette requête renvoie des données, l'utilisateur est admin (RLS s'en charge)
+            const { data, error } = await db.from('demandes').select('id').limit(1);
+
+            if (error) {
+                document.getElementById('loginAlert').textContent = 'Accès non autorisé pour ce compte.';
+                document.getElementById('loginAlert').style.display = 'block';
+                await db.auth.signOut();
+                return;
+            }
+
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+            chargerDonnees();
+        }
+
+        function switchTab(tab) {
+            document.getElementById('panelDemandes').classList.toggle('active', tab === 'demandes');
+            document.getElementById('panelLivreurs').classList.toggle('active', tab === 'livreurs');
+            document.getElementById('tabBtnDemandes').classList.toggle('active', tab === 'demandes');
+            document.getElementById('tabBtnLivreurs').classList.toggle('active', tab === 'livreurs');
+        }
+
+        function formatDate(d) {
+            if (!d) return '—';
+            return new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        async function chargerDonnees() {
+            const [demandesRes, livreursRes] = await Promise.all([
+                db.from('demandes').select('*, livreurs(nom)').order('created_at', { ascending: false }),
+                db.from('livreurs').select('*').order('created_at', { ascending: false })
+            ]);
+
+            allDemandes = demandesRes.data || [];
+            allLivreurs = livreursRes.data || [];
+
+            updateStats();
+            renderDemandes();
+            renderLivreurs();
+        }
+
+        function updateStats() {
+            document.getElementById('statLivreurs').textContent = allLivreurs.length;
+            document.getElementById('statDispo').textContent = allLivreurs.filter(l => l.dispo).length;
+            document.getElementById('statDemandes').textContent = allDemandes.length;
+            document.getElementById('statEnAttente').textContent = allDemandes.filter(d => !d.traite).length;
+        }
+
+        function filteredDemandes() {
+            const q = document.getElementById('searchDemandes').value.toLowerCase().trim();
+            return allDemandes.filter(d => {
+                if (!q) return true;
+                const haystack = `${d.entreprise || ''} ${d.contact || ''} ${d.livreurs?.nom || ''}`.toLowerCase();
+                return haystack.includes(q);
+            });
+        }
+
+        function filteredLivreurs() {
+            const q = document.getElementById('searchLivreurs').value.toLowerCase().trim();
+            return allLivreurs.filter(l => {
+                if (!q) return true;
+                const haystack = `${l.nom || ''} ${l.zone || ''} ${l.transport || ''}`.toLowerCase();
+                return haystack.includes(q);
+            });
+        }
+
+        function csvEscape(val) {
+            const s = (val === null || val === undefined) ? '' : String(val);
+            if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+            return s;
+        }
+
+        function telechargerCSV(filename, rows) {
+            const content = rows.map(row => row.map(csvEscape).join(',')).join('\r\n');
+            const blob = new Blob(['﻿' + content], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exporterDemandesCSV() {
+            const rows = [
+                ['Entreprise', 'Contact', 'Téléphone', 'Livreur visé', 'Mission', 'Date souhaitée', 'Reçue le', 'Statut']
+            ];
+            filteredDemandes().forEach(d => {
+                rows.push([
+                    d.entreprise || '',
+                    d.contact || '',
+                    d.telephone || '',
+                    d.livreurs?.nom || '',
+                    d.mission || '',
+                    formatDate(d.date_souhaitee),
+                    formatDate(d.created_at),
+                    d.traite ? 'Traitée' : 'En attente'
+                ]);
+            });
+            telechargerCSV('veloce-demandes.csv', rows);
+        }
+
+        function exporterLivreursCSV() {
+            const rows = [
+                ['Nom', 'Téléphone', 'Email', 'Zone', 'Transport', 'Expérience', 'Âge', 'Disponibilité']
+            ];
+            filteredLivreurs().forEach(l => {
+                rows.push([
+                    l.nom || '',
+                    l.telephone || '',
+                    l.email || '',
+                    l.zone || '',
+                    l.transport || '',
+                    l.experience || '',
+                    l.age || '',
+                    l.dispo ? 'Disponible' : 'Indisponible'
+                ]);
+            });
+            telechargerCSV('veloce-livreurs.csv', rows);
+        }
+
+        function renderDemandes() {
+            const q = document.getElementById('searchDemandes').value.toLowerCase().trim();
+            const tbody = document.getElementById('tbodyDemandes');
+            const filtered = allDemandes.filter(d => {
+                if (!q) return true;
+                const haystack = `${d.entreprise || ''} ${d.contact || ''} ${d.livreurs?.nom || ''}`.toLowerCase();
+                return haystack.includes(q);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Aucune demande trouvée.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(d => `
+                <tr>
+                    <td class="cell-name">${d.entreprise || '—'}</td>
+                    <td>${d.contact || '—'}<br><span class="cell-sub">${d.telephone || ''}</span></td>
+                    <td>${d.livreurs?.nom || '<span class="cell-sub">Livreur supprimé</span>'}</td>
+                    <td style="max-width:220px">${d.mission ? d.mission.slice(0, 90) + (d.mission.length > 90 ? '…' : '') : '—'}</td>
+                    <td>${formatDate(d.date_souhaitee)}</td>
+                    <td>${formatDate(d.created_at)}</td>
+                    <td><span class="pill ${d.traite ? 'pill-traite' : 'pill-attente'}">${d.traite ? '✓ Traitée' : 'En attente'}</span></td>
+                    <td class="actions-cell">
+                        <button class="btn btn-ghost btn-sm" onclick="toggleTraite('${d.id}', ${!d.traite})">${d.traite ? 'Marquer en attente' : 'Marquer traitée'}</button>
+                        <button class="btn btn-danger btn-sm" onclick="supprimerDemande('${d.id}')">Supprimer</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderLivreurs() {
+            const q = document.getElementById('searchLivreurs').value.toLowerCase().trim();
+            const tbody = document.getElementById('tbodyLivreurs');
+            const filtered = allLivreurs.filter(l => {
+                if (!q) return true;
+                const haystack = `${l.nom || ''} ${l.zone || ''} ${l.transport || ''}`.toLowerCase();
+                return haystack.includes(q);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Aucun livreur trouvé.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(l => `
+                <tr>
+                    <td class="cell-name">${l.nom || '—'}</td>
+                    <td>${l.telephone || '—'}<br><span class="cell-sub">${l.email || ''}</span></td>
+                    <td>${l.zone || '—'}</td>
+                    <td><span class="pill pill-neutral">${l.transport || '—'}</span></td>
+                    <td>${l.experience || '—'}</td>
+                    <td>${l.age ? l.age + ' ans' : '—'}</td>
+                    <td><span class="pill ${l.dispo ? 'pill-on' : 'pill-off'}">${l.dispo ? '● Disponible' : '● Indisponible'}</span></td>
+                    <td class="actions-cell">
+                        <button class="btn btn-ghost btn-sm" onclick="toggleDispoLivreur('${l.id}', ${!l.dispo})">${l.dispo ? 'Rendre indispo' : 'Rendre dispo'}</button>
+                        <button class="btn btn-danger btn-sm" onclick="supprimerLivreur('${l.id}')">Supprimer</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function toggleTraite(id, value) {
+            const { error } = await db.from('demandes').update({ traite: value }).eq('id', id);
+            if (error) { alert('Erreur : ' + error.message); return; }
+            const d = allDemandes.find(x => x.id === id);
+            if (d) d.traite = value;
+            updateStats();
+            renderDemandes();
+        }
+
+        async function supprimerDemande(id) {
+            if (!confirm('Supprimer définitivement cette demande ?')) return;
+            const { error } = await db.from('demandes').delete().eq('id', id);
+            if (error) { alert('Erreur : ' + error.message); return; }
+            allDemandes = allDemandes.filter(x => x.id !== id);
+            updateStats();
+            renderDemandes();
+        }
+
+        async function toggleDispoLivreur(id, value) {
+            const { error } = await db.from('livreurs').update({ dispo: value }).eq('id', id);
+            if (error) { alert('Erreur : ' + error.message); return; }
+            const l = allLivreurs.find(x => x.id === id);
+            if (l) l.dispo = value;
+            updateStats();
+            renderLivreurs();
+        }
+
+        async function supprimerLivreur(id) {
+            if (!confirm('Supprimer définitivement ce livreur ? Cette action est irréversible.')) return;
+            const { error } = await db.from('livreurs').delete().eq('id', id);
+            if (error) { alert('Erreur : ' + error.message); return; }
+            allLivreurs = allLivreurs.filter(x => x.id !== id);
+            updateStats();
+            renderLivreurs();
+        }
+
+        // Si déjà connecté (admin), on tente de charger directement
+        (async () => {
+            const { data: { session } } = await db.auth.getSession();
+            if (session) await checkAdminAndLoad();
+        })();
+    </script>
+
+</body>
+</html>

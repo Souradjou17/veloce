@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Véloce — Livreurs & entreprises, réunis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+         :root {
+            --ink: #16130F;
+            --ink-soft: #5a534b;
+            --accent: #FF5A36;
+            --accent-deep: #C7401F;
+            --cream: #FBF5EE;
+            --line: #ECE3D8;
+            --white: #ffffff;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+        
+        html {
+            scroll-behavior: smooth
+        }
+        
+        body {
+            font-family: var(--font-body);
+            color: var(--ink);
+            background: var(--white);
+            line-height: 1.6
+        }
+        
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+        
+        h1,
+        h2,
+        h3 {
+            font-family: var(--font-display);
+            line-height: 1.1
+        }
+        
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+        /* NAV */
+        
+        header.nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, .92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line)
+        }
+        
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px
+        }
+        
+        .logo {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 24px;
+            letter-spacing: -.5px
+        }
+        
+        .logo span {
+            color: var(--accent)
+        }
+        
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px
+        }
+        
+        .nav-links a {
+            font-weight: 500;
+            color: var(--ink-soft);
+            transition: color .2s
+        }
+        
+        .nav-links a:hover {
+            color: var(--ink)
+        }
+        /* HERO */
+        
+        .hero {
+            padding: 80px 0 30px;
+            text-align: center
+        }
+        
+        .eyebrow {
+            display: inline-block;
+            background: var(--cream);
+            color: var(--accent-deep);
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            padding: 7px 16px;
+            border-radius: 999px;
+            margin-bottom: 24px
+        }
+        
+        .hero h1 {
+            font-size: clamp(34px, 5.5vw, 60px);
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            margin-bottom: 18px
+        }
+        
+        .hero h1 .hl {
+            color: var(--accent)
+        }
+        
+        .hero p.lead {
+            font-size: clamp(17px, 2.2vw, 20px);
+            color: var(--ink-soft);
+            max-width: 600px;
+            margin: 0 auto
+        }
+        
+        .fade-up {
+            opacity: 0;
+            transform: translateY(22px);
+            animation: fadeUp .8s ease forwards
+        }
+        
+        .fade-up.d1 {
+            animation-delay: .1s
+        }
+        
+        .fade-up.d2 {
+            animation-delay: .25s
+        }
+        
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+        /* DOORS */
+        
+        .doors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            padding: 50px 0 20px
+        }
+        
+        .door {
+            background: var(--white);
+            border: 1.5px solid var(--line);
+            border-radius: 24px;
+            padding: 38px 34px;
+            display: flex;
+            flex-direction: column;
+            transition: transform .25s, box-shadow .25s, border-color .25s
+        }
+        
+        .door:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 22px 50px rgba(22, 19, 15, .1);
+            border-color: var(--accent)
+        }
+        
+        .door .ico {
+            width: 62px;
+            height: 62px;
+            border-radius: 18px;
+            background: var(--cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            margin-bottom: 22px
+        }
+        
+        .door h2 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 10px
+        }
+        
+        .door p {
+            color: var(--ink-soft);
+            font-size: 16px;
+            margin-bottom: 18px
+        }
+        
+        .door ul {
+            list-style: none;
+            margin-bottom: 26px
+        }
+        
+        .door li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            font-size: 15px;
+            font-weight: 500
+        }
+        
+        .door li .tick {
+            flex: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px
+        }
+        
+        .btn {
+            display: inline-block;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 16px;
+            padding: 14px 26px;
+            border-radius: 999px;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+            transition: transform .2s, box-shadow .2s, background .2s, color .2s
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(255, 90, 54, .35)
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(255, 90, 54, .45)
+        }
+        
+        .btn-dark {
+            background: var(--ink);
+            color: #fff
+        }
+        
+        .btn-dark:hover {
+            transform: translateY(-2px);
+            background: #2a241d
+        }
+        
+        .door .btn {
+            margin-top: auto
+        }
+        /* HOW */
+        
+        .how {
+            background: var(--cream);
+            padding: 80px 0;
+            margin-top: 50px
+        }
+        
+        .section-head {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 50px
+        }
+        
+        .section-head h2 {
+            font-size: clamp(28px, 4vw, 40px);
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 12px
+        }
+        
+        .section-head p {
+            color: var(--ink-soft);
+            font-size: 17px
+        }
+        
+        .how-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px
+        }
+        
+        .col {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 32px
+        }
+        
+        .col h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+        
+        .col h3 .pill {
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--cream);
+            color: var(--accent-deep);
+            padding: 4px 12px;
+            border-radius: 999px
+        }
+        
+        .mini {
+            display: flex;
+            gap: 14px;
+            padding: 12px 0;
+            border-top: 1px solid var(--line)
+        }
+        
+        .mini:first-of-type {
+            border-top: none
+        }
+        
+        .mini .num {
+            flex: none;
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 20px;
+            width: 26px
+        }
+        
+        .mini b {
+            font-weight: 600
+        }
+        
+        .mini p {
+            color: var(--ink-soft);
+            font-size: 14px;
+            margin-top: 2px
+        }
+        /* STATS */
+        
+        .stats {
+            padding: 70px 0
+        }
+        
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            text-align: center
+        }
+        
+        .stat .num {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 38px
+        }
+        
+        .stat .lbl {
+            color: var(--ink-soft);
+            font-size: 15px
+        }
+        /* FOOTER */
+        
+        footer {
+            background: #0f0d0a;
+            color: #9a948b;
+            padding: 46px 0 28px
+        }
+        
+        .foot-top {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+            padding-bottom: 26px;
+            border-bottom: 1px solid #221e19
+        }
+        
+        .foot-top .logo {
+            color: #fff
+        }
+        
+        .foot-links {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap
+        }
+        
+        .foot-links a {
+            color: #9a948b;
+            transition: color .2s
+        }
+        
+        .foot-links a:hover {
+            color: #fff
+        }
+        
+        .copy {
+            padding-top: 22px;
+            font-size: 14px
+        }
+        
+        @media(max-width:760px) {
+            .doors {
+                grid-template-columns: 1fr
+            }
+            .how-cols {
+                grid-template-columns: 1fr
+            }
+            .stat-row {
+                grid-template-columns: 1fr;
+                gap: 10px
+            }
+            .nav-links a {
+                display: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="nav">
+        <div class="wrap nav-inner">
+            <a href="index.html" class="logo">Vélo<span>ce</span></a>
+            <nav class="nav-links">
+                <a href="livreur.html">Devenir livreur</a>
+                <a href="livreurs.html">Trouver un livreur</a>
+                <a href="connexion.html">Se connecter</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="wrap">
+            <span class="eyebrow fade-up">Plateforme de livraison · Cotonou</span>
+            <h1 class="fade-up d1">Livreurs et entreprises,<br><span class="hl">réunis</span> au même endroit.</h1>
+            <p class="lead fade-up d2">Que tu veuilles faire des livraisons ou trouver des livreurs fiables, tout commence ici. Choisis ta voie.</p>
+
+            <!-- DOORS -->
+            <div class="doors">
+                <div class="door fade-up d1" style="text-align:left">
+                    <div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h2l2 5M5.5 17.5l4-9h5l3 9"/><circle cx="14.5" cy="5" r="1"/></svg></div>
+                    <h2>Je suis livreur</h2>
+                    <p>Inscris-toi, choisis tes horaires et commence à gagner de l'argent dès cette semaine.</p>
+                    <ul>
+                        <li><span class="tick">✓</span> Horaires 100 % libres</li>
+                        <li><span class="tick">✓</span> Paiement à chaque livraison</li>
+                        <li><span class="tick">✓</span> Vélo, moto ou voiture</li>
+                    </ul>
+                    <a href="livreur.html" class="btn btn-primary">M'inscrire comme livreur</a>
+                </div>
+
+                <div class="door fade-up d2" style="text-align:left">
+                    <div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18"/></svg></div>
+                    <h2>Je suis une entreprise</h2>
+                    <p>Parcours nos livreurs vérifiés, filtre selon tes besoins et choisis ceux que tu veux.</p>
+                    <ul>
+                        <li><span class="tick">✓</span> Livreurs notés et vérifiés</li>
+                        <li><span class="tick">✓</span> Filtres par zone et transport</li>
+                        <li><span class="tick">✓</span> Contact direct</li>
+                    </ul>
+                    <a href="livreurs.html" class="btn btn-dark">Trouver un livreur</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW -->
+    <section class="how">
+        <div class="wrap">
+            <div class="section-head">
+                <h2>Comment ça marche</h2>
+                <p>Un parcours simple, des deux côtés de la plateforme.</p>
+            </div>
+            <div class="how-cols">
+                <div class="col">
+                    <h3>Côté livreur <span class="pill">Gagner</span></h3>
+                    <div class="mini"><span class="num">1</span>
+                        <div><b>Inscris-toi</b>
+                            <p>Crée ton profil en 2 minutes.</p>
+                        </div>
+                    </div>
+                    <div class="mini"><span class="num">2</span>
+                        <div><b>Fais-toi vérifier</b>
+                            <p>On valide ton identité et ton équipement.</p>
+                        </div>
+                    </div>
+                    <div class="mini"><span class="num">3</span>
+                        <div><b>Reçois des missions</b>
+                            <p>Les entreprises te contactent et tu livres.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <h3>Côté entreprise <span class="pill">Recruter</span></h3>
+                    <div class="mini"><span class="num">1</span>
+                        <div><b>Parcours l'annuaire</b>
+                            <p>Tous les livreurs disponibles, au même endroit.</p>
+                        </div>
+                    </div>
+                    <div class="mini"><span class="num">2</span>
+                        <div><b>Filtre & compare</b>
+                            <p>Par zone, transport, note et disponibilité.</p>
+                        </div>
+                    </div>
+                    <div class="mini"><span class="num">3</span>
+                        <div><b>Choisis & contacte</b>
+                            <p>Sélectionne le livreur idéal en un clic.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+        <div class="wrap">
+            <div class="stat-row">
+                <div class="stat">
+                    <div class="num">200+</div>
+                    <div class="lbl">livreurs inscrits</div>
+                </div>
+                <div class="stat">
+                    <div class="num">3</div>
+                    <div class="lbl">villes couvertes</div>
+                </div>
+                <div class="stat">
+                    <div class="num">4,8/5</div>
+                    <div class="lbl">note moyenne</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="wrap">
+            <div class="foot-top">
+                <a href="index.html" class="logo">Vélo<span style="color:var(--accent)">ce</span></a>
+                <div class="foot-links">
+                    <a href="livreur.html">Devenir livreur</a>
+                    <a href="livreurs.html">Trouver un livreur</a>
+                    <a href="#">Contact</a>
+                </div>
+            </div>
+            <div class="copy">© 2026 Véloce — Mise en relation livreurs & entreprises à Cotonou.</div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Véloce — Mot de passe oublié</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --ink: #16130F;
+            --ink-soft: #5a534b;
+            --accent: #FF5A36;
+            --accent-deep: #C7401F;
+            --cream: #FBF5EE;
+            --line: #ECE3D8;
+            --white: #ffffff;
+            --green: #22c55e;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0 }
+        html { scroll-behavior: smooth }
+        body {
+            font-family: var(--font-body); color: var(--ink); background: var(--cream);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px
+        }
+        a { color: inherit; text-decoration: none }
+        h1 { font-family: var(--font-display); line-height: 1.1 }
+
+        .auth-card {
+            width: 100%; max-width: 420px; background: var(--white);
+            border: 1px solid var(--line); border-radius: 22px; padding: 38px
+        }
+        .logo {
+            font-family: var(--font-display); font-weight: 700; font-size: 24px;
+            letter-spacing: -.5px; text-align: center; display: block; margin-bottom: 26px
+        }
+        .logo span { color: var(--accent) }
+
+        h1 { font-size: 24px; font-weight: 700; text-align: center; margin-bottom: 6px }
+        .sub { text-align: center; color: var(--ink-soft); font-size: 15px; margin-bottom: 28px }
+
+        .field { margin-bottom: 16px }
+        .field label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 7px; color: var(--ink-soft) }
+        .field input {
+            width: 100%; padding: 13px 15px; border-radius: 12px;
+            border: 1.5px solid var(--line); background: var(--cream);
+            color: var(--ink); font-family: var(--font-body); font-size: 15px;
+            outline: none; transition: border .2s
+        }
+        .field input:focus { border-color: var(--accent); background: var(--white) }
+
+        .btn {
+            display: block; width: 100%; font-family: var(--font-body); font-weight: 600;
+            font-size: 16px; padding: 14px; border-radius: 999px; cursor: pointer;
+            border: none; text-align: center; transition: transform .2s, box-shadow .2s; margin-top: 6px
+        }
+        .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(255,90,54,.3) }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,90,54,.4) }
+
+        .foot-link { text-align: center; margin-top: 22px; font-size: 14px; color: var(--ink-soft) }
+        .foot-link a { color: var(--accent); font-weight: 600 }
+
+        .alert {
+            border-radius: 12px; padding: 14px 18px; font-size: 14px; font-weight: 500;
+            margin-top: 16px; display: none
+        }
+        .alert-error { background: #fee2e2; color: #b91c1c }
+        .alert-success { background: #dcfce7; color: #15803d }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-card">
+        <a href="index.html" class="logo">Vélo<span>ce</span></a>
+        <h1>Mot de passe oublié</h1>
+        <p class="sub">Renseigne ton email, on t'envoie un lien pour réinitialiser ton mot de passe.</p>
+
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="ton@email.com">
+        </div>
+
+        <button class="btn btn-primary" id="sendBtn" onclick="envoyerLien()">Envoyer le lien</button>
+        <div class="alert alert-error" id="alertError"></div>
+        <div class="alert alert-success" id="alertSuccess">Email envoyé ! Vérifie ta boîte de réception (et tes spams).</div>
+
+        <p class="foot-link"><a href="connexion.html">← Retour à la connexion</a></p>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://fjcphlgbzluyveyjvcur.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_cy_ay2rCWHrIahv9S0IbPg_59larKOJ';
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function envoyerLien() {
+            const btn = document.getElementById('sendBtn');
+            const email = document.getElementById('email').value.trim();
+            const alertError = document.getElementById('alertError');
+            const alertSuccess = document.getElementById('alertSuccess');
+            alertError.style.display = 'none';
+            alertSuccess.style.display = 'none';
+
+            if (!email) {
+                alertError.textContent = 'Merci de renseigner ton email.';
+                alertError.style.display = 'block';
+                return;
+            }
+
+            btn.textContent = 'Envoi en cours...';
+            btn.disabled = true;
+
+            const redirectUrl = window.location.origin + window.location.pathname.replace('mot-de-passe-oublie.html', 'reinitialiser-mot-de-passe.html');
+
+            const { error } = await db.auth.resetPasswordForEmail(email, {
+                redirectTo: redirectUrl
+            });
+
+            btn.textContent = 'Envoyer le lien';
+            btn.disabled = false;
+
+            if (error) {
+                alertError.textContent = 'Erreur : ' + error.message;
+                alertError.style.display = 'block';
+                return;
+            }
+
+            alertSuccess.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
